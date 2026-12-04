@@ -17,12 +17,15 @@
                 >
                     До карток
                 </a>
-                <a
-                    href="{{ route('blog.create') }}"
-                    style="padding: 8px 14px; border-radius: 6px; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: bold; background-color: #1f8135;"
-                >
-                    + Додати новий запис
-                </a>
+
+                @can('create', \App\Models\Blog::class)
+                    <a
+                        href="{{ route('blog.create') }}"
+                        style="padding: 8px 14px; border-radius: 6px; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: bold; background-color: #1f8135;"
+                    >
+                        + Додати новий запис
+                    </a>
+                @endcan
             </div>
         </div>
 
@@ -52,37 +55,47 @@
                             </a>
                         </td>
                         <td style="padding: 10px 12px; border: 1px solid #dee2e6;">
-                                <span style="display: inline-block; padding: 3px 8px; border-radius: 4px; background-color: #e8f5e9; color: #1f8135; font-size: 12px; font-weight: bold;">
-                                    {{ $blog->category?->category_name ?? 'Без категорії' }}
-                                </span>
+                            <span style="display: inline-block; padding: 3px 8px; border-radius: 4px; background-color: #e8f5e9; color: #1f8135; font-size: 12px; font-weight: bold;">
+                                {{ $blog->category?->category_name ?? 'Без категорії' }}
+                            </span>
                         </td>
                         <td style="padding: 10px 12px; border: 1px solid #dee2e6; color: #555;">
                             {{ $blog->dt_created?->format('d.m.Y H:i') }}
                         </td>
                         <td style="padding: 10px 12px; border: 1px solid #dee2e6;">
                             <div style="display: flex; gap: 8px; align-items: center;">
-                                <a
-                                    href="{{ route('blog.edit', $blog) }}"
-                                    style="padding: 5px 10px; border-radius: 4px; background-color: #ffc107; color: #212529; text-decoration: none; font-size: 13px; font-weight: bold;"
-                                >
-                                    Редагувати
-                                </a>
-
-                                <form
-                                    method="POST"
-                                    action="{{ route('blog.destroy', $blog) }}"
-                                    onsubmit="return confirm('Видалити цей запис?');"
-                                    style="margin: 0;"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-                                    <button
-                                        type="submit"
-                                        style="padding: 5px 10px; border: none; border-radius: 4px; background-color: #dc3545; color: #ffffff; font-size: 13px; cursor: pointer;"
+                                @can('update', $blog)
+                                    <a
+                                        href="{{ route('blog.edit', $blog) }}"
+                                        style="padding: 5px 10px; border-radius: 4px; background-color: #ffc107; color: #212529; text-decoration: none; font-size: 13px; font-weight: bold;"
                                     >
-                                        Видалити
-                                    </button>
-                                </form>
+                                        Редагувати
+                                    </a>
+                                @endcan
+
+                                @can('delete', $blog)
+                                    <form
+                                        method="POST"
+                                        action="{{ route('blog.destroy', $blog) }}"
+                                        onsubmit="return confirm('Видалити цей запис?');"
+                                        style="margin: 0;"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            style="padding: 5px 10px; border: none; border-radius: 4px; background-color: #dc3545; color: #ffffff; font-size: 13px; cursor: pointer;"
+                                        >
+                                            Видалити
+                                        </button>
+                                    </form>
+                                @endcan
+
+                                @cannot('update', $blog)
+                                    @cannot('delete', $blog)
+                                        <span style="color: #888; font-size: 13px;">—</span>
+                                    @endcannot
+                                @endcannot
                             </div>
                         </td>
                     </tr>

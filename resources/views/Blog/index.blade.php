@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @php
@@ -14,12 +13,41 @@
         </h1>
 
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            @auth
+                <a
+                    href="{{ route('cabinet') }}"
+                    style="padding: 8px 14px; border: 1px solid #1f8135; border-radius: 6px; color: #1f8135; text-decoration: none; font-size: 14px; background-color: #ffffff;"
+                >
+                    {{ $currentLang === 'en' ? 'Cabinet' : 'Кабінет' }}
+                </a>
+            @endauth
+
+            @can('create', \App\Models\Blog::class)
+                <a
+                    href="{{ route('blog.create') }}"
+                    style="padding: 8px 14px; border: 1px solid #1f8135; border-radius: 6px; color: #ffffff; text-decoration: none; font-size: 14px; background-color: #1f8135;"
+                >
+                    {{ $currentLang === 'en' ? 'New Post' : 'Новий запис' }}
+                </a>
+            @endcan
+
+            @hasanyrole('admin|author')
             <a
                 href="{{ route('blog.admin') }}"
                 style="padding: 8px 14px; border: 1px solid #0a3622; border-radius: 6px; color: #0a3622; text-decoration: none; font-size: 14px; background-color: #ffffff;"
             >
                 {{ $currentLang === 'en' ? 'Admin Panel' : 'Панель адміністрування' }}
             </a>
+            @endhasanyrole
+
+            @role('admin')
+            <a
+                href="{{ route('users.index') }}"
+                style="padding: 8px 14px; border: 1px solid #0a3622; border-radius: 6px; color: #ffffff; text-decoration: none; font-size: 14px; background-color: #0a3622;"
+            >
+                {{ $currentLang === 'en' ? 'Users' : 'Користувачі' }}
+            </a>
+            @endrole
 
             <div style="display: inline-flex; border: 1px solid #1f8135; border-radius: 6px; overflow: hidden;">
                 <a
@@ -89,6 +117,6 @@
     </style>
 
     <div class="custom-pagination" style="margin-top: 24px;">
-        {{ $blogs->links() }}
+        {{ $blogs->appends(['lang' => $currentLang])->links() }}
     </div>
 @endsection

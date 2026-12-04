@@ -92,6 +92,7 @@
             <a href="{{ route('blog.admin') }}" style="color: #90ee90; text-decoration: none; font-weight: bold;">Адміністрування</a>
             <a href="{{ route('users.index') }}" style="color: #90ee90; text-decoration: none;">Користувачі</a>
             <a href="{{ route('profile.edit') }}" style="color: #ffffff; text-decoration: none;">Мій профіль</a>
+            <a class="nav-link" href="{{ route('cabinet') }}">Кабінет</a>
             <form method="POST" action="{{ route('logout') }}" style="display: inline; margin: 0;">
                 @csrf
                 <button type="submit" style="padding: 5px 10px; border: 1px solid #ffffff; border-radius: 5px; background: transparent; color: #ffffff; cursor: pointer; font-size: 13px;">
