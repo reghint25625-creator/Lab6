@@ -8,6 +8,7 @@ use App\Models\BlogTranslation;
 use App\Models\Category;
 use App\Models\RepairWork;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class BlogController extends Controller
 {
@@ -29,6 +30,8 @@ class BlogController extends Controller
 
     public function admin()
     {
+        Gate::authorize('viewAny', Blog::class);
+
         $blogs = Blog::with('category')
             ->withCount('repairWorks')
             ->orderByDesc('dt_created')
@@ -39,6 +42,8 @@ class BlogController extends Controller
 
     public function create()
     {
+        Gate::authorize('create', Blog::class);
+
         $categories = Category::orderBy('category_name')
             ->pluck('category_name', 'category_id');
         $repairWorks = RepairWork::orderBy('title')
@@ -50,6 +55,8 @@ class BlogController extends Controller
 
     public function store(BlogRequest $request)
     {
+        Gate::authorize('create', Blog::class);
+
         $validated = $request->validated();
 
         $blog = Blog::create([
@@ -82,6 +89,8 @@ class BlogController extends Controller
 
     public function edit(Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $blog->load(['translations', 'repairWorks']);
         $categories = Category::orderBy('category_name')
             ->pluck('category_name', 'category_id');
@@ -94,6 +103,8 @@ class BlogController extends Controller
 
     public function update(BlogRequest $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $validated = $request->validated();
 
         $blog->update([
@@ -113,6 +124,8 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog)
     {
+        Gate::authorize('delete', $blog);
+
         $blog->delete();
 
         return redirect()
@@ -122,6 +135,8 @@ class BlogController extends Controller
 
     public function worksEdit(Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $blog->load(['translations', 'repairWorks']);
         $repairWorks = RepairWork::orderBy('title')
             ->pluck('title', 'work_id');
@@ -132,6 +147,8 @@ class BlogController extends Controller
 
     public function worksStore(Request $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $validated = $request->validate([
             'repair_works' => ['sometimes', 'array'],
             'repair_works.*' => ['integer', 'distinct', 'exists:repair_works,work_id'],
